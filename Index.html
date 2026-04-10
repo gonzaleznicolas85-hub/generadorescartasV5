@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Carta de Bebidas Costa</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --line: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #111111;
+      --primary-2: #374151;
+      --ok-bg: #ecfdf5;
+      --ok-bd: #a7f3d0;
+      --ok-tx: #065f46;
+      --err-bg: #fef2f2;
+      --err-bd: #fecaca;
+      --err-tx: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 18px 50px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #111111, #2d3748);
+      color: #fff;
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.12);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255,255,255,.88);
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 22px rgba(0,0,0,.04);
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      font-size: 22px;
+    }
+
+    .section-subtitle {
+      margin: -8px 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-2);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #9ca3af;
+      box-shadow: 0 0 0 3px rgba(17,17,17,.05);
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    .items-toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: .18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: #111111;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #6b7280;
+      color: #fff;
+    }
+
+    .btn-light {
+      background: #eef2f7;
+      color: #111827;
+      border: 1px solid #dbe2ea;
+    }
+
+    .drink-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      background: #fafafa;
+      margin-bottom: 14px;
+    }
+
+    .drink-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .drink-card-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .result, .error {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      line-height: 1.6;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .result {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-bd);
+      color: var(--ok-tx);
+    }
+
+    .error {
+      background: var(--err-bg);
+      border: 1px solid var(--err-bd);
+      color: var(--err-tx);
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .loading {
+      opacity: .72;
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      padding: 5px 8px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .preview-card {
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 20px;
+      transition: all .2s ease;
+    }
+
+    .preview-header {
+      text-align: center;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .preview-logo {
+      display: none;
+      max-width: 120px;
+      max-height: 120px;
+      margin: 0 auto 12px;
+      object-fit: contain;
+    }
+
+    .preview-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .preview-subtitle {
+      margin: 6px 0 0;
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    .preview-meta {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+
+    .preview-section {
+      margin-top: 18px;
+    }
+
+    .preview-section h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 6px;
+    }
+
+    .preview-item {
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .preview-item strong {
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+
+    .template-chip {
+      display: inline-block;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+      background: #f8fafc;
+    }
+
+    .preview-bebidas { background: linear-gradient(180deg, #ffffff, #f8fafc); border-color: #e5e7eb; }
+    .preview-bebidas .preview-title { font-size: 24px; color: #111827; }
+    .preview-bebidas .template-chip { color: #374151; background: #f3f4f6; border-color: #e5e7eb; }
+
+    .preview-premium { background: linear-gradient(180deg, #fffaf5, #fffdfb); border-color: #ead7c4; box-shadow: 0 12px 30px rgba(176,137,104,.12); }
+    .preview-premium .preview-header { border-bottom-color: #e4c9af; }
+    .preview-premium .preview-title { font-size: 28px; color: #7a5c3e; letter-spacing: .5px; }
+    .preview-premium .preview-subtitle { color: #8b7355; }
+    .preview-premium .preview-section h3 { color: #9a6c2f; border-bottom-color: #e4c9af; font-size: 17px; }
+    .preview-premium .template-chip { color: #7a5c3e; background: #fff3e8; border-color: #e4c9af; }
+
+    .preview-clasico { background: linear-gradient(180deg, #fcfcfc, #f6f6f6); border-color: #d6d6d6; }
+    .preview-clasico .preview-header { border-bottom-color: #d3d3d3; }
+    .preview-clasico .preview-title { font-size: 21px; color: #222; text-transform: uppercase; }
+    .preview-clasico .preview-subtitle { color: #555; font-style: normal; font-size: 13px; }
+    .preview-clasico .preview-section h3 { color: #333; font-size: 14px; border-bottom-color: #d3d3d3; }
+    .preview-clasico .preview-item { font-size: 13px; margin-bottom: 6px; }
+    .preview-clasico .template-chip { color: #333; background: #efefef; border-color: #d3d3d3; }
+
+    a { color: inherit; }
+
+    @media (max-width: 900px) {
+      .grid, .grid-4 { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 25px; }
+      .drink-card-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="hero">
+      <h1>Generador de Carta de Bebidas</h1>
+      <p>
+        Cargá los datos del local, subí el logo, agregá bebidas dinámicas y combos,
+        visualizá una preview y generá automáticamente la carta en Google Docs y PDF.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Datos del restaurante</h2>
+      <p class="section-subtitle">Información visible en la cabecera de la carta.</p>
+
+      <div class="grid">
+        <div class="field">
+          <label>Nombre del restaurante / bar</label>
+          <input id="nombreRestaurante" placeholder="Ej: Bar Atlántico" />
+        </div>
+
+        <div class="field">
+          <label>Subtítulo</label>
+          <input id="subtitulo" placeholder="Ej: Bar de tapeo y bebidas" />
+        </div>
+
+        <div class="field">
+          <label>Teléfono</label>
+          <input id="telefono" placeholder="+54 223..." />
+        </div>
+
+        <div class="field">
+          <label>Instagram</label>
+          <input id="instagram" placeholder="@tuinstagram" />
+        </div>
+
+        <div class="field">
+          <label>Dirección</label>
+          <input id="direccion" placeholder="Dirección del local" />
+        </div>
+
+        <div class="field">
+          <label>Horario</label>
+          <input id="horario" placeholder="Ej: Todos los días de 18:00 a 03:00" />
+        </div>
+
+        <div class="field">
+          <label>Logo del restaurante</label>
+          <input id="logoFile" type="file" accept="image/*" />
+          <small class="muted">Podés subir PNG, JPG o WEBP.</small>
+          <img id="logoPreview" style="display:none; max-width:140px; margin-top:10px; border-radius:10px; border:1px solid #e5e7eb;" />
+        </div>
+
+        <div class="field">
+          <label>Color principal</label>
+          <input id="colorPrincipal" placeholder="#1F2937" />
+        </div>
+
+        <div class="field">
+          <label>Color secundario</label>
+          <input id="colorSecundario" placeholder="#6B7280" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Configuración de la carta</h2>
+      <p class="section-subtitle">Parámetros generales de la carta de bebidas.</p>
+
+      <div class="grid">
+        <div class="field">
+          <label>Nombre de la carta</label>
+          <input id="nombreMenu" placeholder="Ej: Carta de Bebidas" />
+        </div>
+
+        <div class="field">
+          <label>Tipo de plantilla</label>
+          <select id="tipoPlantilla" onchange="renderPreview()">
+            <option value="Bebidas">Bebidas</option>
+            <option value="Bebidas Premium">Bebidas Premium</option>
+            <option value="Bar Clásico">Bar Clásico</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Mostrar precios</label>
+          <select id="mostrarPrecios" onchange="renderPreview()">
+            <option value="SI">Sí</option>
+            <option value="NO">No</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Tipo de menú</label>
+          <input id="tipoMenu" value="BEBIDAS" readonly />
+        </div>
+
+        <div class="field" style="grid-column: 1 / -1;">
+          <label>Observaciones</label>
+          <textarea id="observaciones" placeholder="Ej: Happy hour de 18:00 a 19:00 hs."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="badge">Bebidas dinámicas</span>
+      <h2 class="section-title">Bebidas</h2>
+      <p class="section-subtitle">
+        Agregá las bebidas usando los selectores paso a paso.
+      </p>
+
+      <div class="items-toolbar">
+        <button type="button" class="btn-primary" onclick="addDrinkItem()">Agregar bebida</button>
+        <button type="button" class="btn-light" onclick="addDrinkItem({ seccion: 'Sin alcohol' })">Agregar sin alcohol</button>
+        <button type="button" class="btn-light" onclick="addDrinkItem({ seccion: 'Con alcohol' })">Agregar con alcohol</button>
+      </div>
+
+      <div id="itemsContainer"></div>
+    </div>
+
+    <div class="card">
+      <span class="badge" style="background: #e0e7ff; color: #3730a3; border-color: #c7d2fe;">Combos Especiales</span>
+      <h2 class="section-title">Combos y Promociones</h2>
+      <p class="section-subtitle">
+        Agregá combos que incluyan bebida + comida (Pizzas, Empanadas, Picadas, etc.).
+      </p>
+
+      <div class="items-toolbar">
+        <button type="button" class="btn-primary" onclick="addComboItem()">Agregar Combo</button>
+      </div>
+
+      <div id="combosContainer"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Preview rápida</h2>
+      <p class="section-subtitle">Vista rápida de cómo quedaría la carta antes de generarla.</p>
+
+      <div id="previewCard" class="preview-card preview-bebidas">
+        <div id="templateChip" class="template-chip">Plantilla: Bebidas</div>
+
+        <div class="preview-header">
+          <img id="previewLogoCard" class="preview-logo" />
+          <h3 id="previewTitle" class="preview-title">Nombre del restaurante</h3>
+          <p id="previewSubtitle" class="preview-subtitle">Subtítulo</p>
+          <div id="previewMeta" class="preview-meta"></div>
+        </div>
+
+        <div class="preview-section">
+          <h3 id="previewSection1Title">BEBIDAS SIN ALCOHOL</h3>
+          <div id="previewSinAlcohol"></div>
+        </div>
+
+        <div class="preview-section">
+          <h3 id="previewSection2Title">BEBIDAS CON ALCOHOL</h3>
+          <div id="previewConAlcohol"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Acciones</h2>
+      <div class="footer-actions">
+        <button id="submitBtn" type="button" class="btn-primary" onclick="submitDrinksMenu()">Generar carta</button>
+        <button type="button" class="btn-secondary" onclick="loadDemoData()">Cargar Carta de Prueba</button>
+        <button type="button" class="btn-light" onclick="renderPreview()">Actualizar preview</button>
+        <button type="button" class="btn-light" onclick="resetForm()">Limpiar todo</button>
+      </div>
+
+      <div id="resultBox" class="result"></div>
+      <div id="errorBox" class="error"></div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzW1-4JDaxspJXnWEyGlQni2BIQDb3DwMDYBjeuJf__GutLu7yl_JTdKAozTqEPLYY2/exec';
+    const TOKEN = 'MENUS2026';
+    let logoDataBase64 = '';
+
+    // ==========================================
+    // CATÁLOGO DE BEBIDAS (Base de datos local)
+    // ==========================================
+    const catalogoBebidas = {
+      "Sin alcohol": {
+        "Gaseosas": {
+          "Pepsi Regular": ["Lata 354 ml", "Botella 500 ml", "Botella 1.5 L"],
+          "Pepsi Black": ["Lata 354 ml", "Botella 500 ml", "Botella 1.5 L"],
+          "7UP": ["Lata 354 ml", "Botella 500 ml", "Botella 1.5 L"],
+          "Paso de los Toros": ["Lata 354 ml", "Botella 500 ml"],
+          "Mirinda": ["Lata 354 ml", "Botella 500 ml"]
+        },
+        "Aguas": {
+          "Agua Mineral (Sin gas)": ["Botella 500 ml", "Botella 1.5 L"],
+          "Agua Mineral (Con gas)": ["Botella 500 ml", "Botella 1.5 L"]
+        },
+        "Cervezas Sin Alcohol": {
+          "Stella Artois 0.0%": ["Porrón", "Lata 473 ml"]
+        }
+      },
+      "Con alcohol": {
+        "Cervezas": {
+          "Quilmes Clásica": ["Lata 473 ml", "Botella 1 L", "Pinta 500 ml"],
+          "Quilmes Stout": ["Lata 473 ml", "Botella 1 L"],
+          "Stella Artois": ["Lata 473 ml", "Botella 1 L", "Porrón 330 ml"],
+          "Patagonia": ["Lata 473 ml", "Pinta 500 ml", "Botella 730 ml"],
+          "Michelob Ultra": ["Lata 473 ml", "Botella 710 ml"]
+        },
+        "Tragos": {
+          "Fernet con Cola": ["Vaso Clásico", "Jarra 1 L"],
+          "Campari con Naranja": ["Vaso Clásico", "Jarra 1 L"],
+          "Gancia con Limón": ["Vaso Clásico", "Jarra 1 L"],
+          "Gin Tonic": ["Copa Globo"],
+          "Destornillador": ["Vaso Clásico"]
+        }
+      }
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo del logo'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleLogoChange(event) {
+      const file = event.target.files && event.target.files[0];
+      const preview = document.getElementById('logoPreview');
+      const previewCard = document.getElementById('previewLogoCard');
+
+      if (!file) {
+        logoDataBase64 = '';
+        preview.style.display = 'none';
+        preview.removeAttribute('src');
+        previewCard.style.display = 'none';
+        previewCard.removeAttribute('src');
+        return;
+      }
+
+      const dataUrl = await fileToDataUrl(file);
+      logoDataBase64 = dataUrl;
+      preview.src = dataUrl;
+      preview.style.display = 'block';
+      previewCard.src = dataUrl;
+      previewCard.style.display = 'block';
+      renderPreview();
+    }
+
+    // ==========================================
+    // LÓGICA DE MENÚS EN CASCADA
+    // ==========================================
+    function updateSubcategorias(seccionSelect, initSub = '', initProd = '', initPres = '') {
+      const card = seccionSelect.closest('.drink-card');
+      const seccionVal = seccionSelect.value;
+      const subcategoriaSelect = card.querySelector('.subcategoriaSelector');
+      
+      subcategoriaSelect.innerHTML = '';
+      
+      if (catalogoBebidas[seccionVal]) {
+        Object.keys(catalogoBebidas[seccionVal]).forEach(subcat => {
+          subcategoriaSelect.innerHTML += `<option value="${subcat}">${subcat}</option>`;
+        });
+      }
+      
+      if (initSub) subcategoriaSelect.value = initSub;
+      updateProductos(subcategoriaSelect, initProd, initPres);
+    }
+
+    function updateProductos(subcategoriaSelect, initProd = '', initPres = '') {
+      const card = subcategoriaSelect.closest('.drink-card');
+      const seccionVal = card.querySelector('.seccionSelector').value;
+      const subcategoriaVal = subcategoriaSelect.value;
+      const productoSelect = card.querySelector('.productoSelector');
+      
+      productoSelect.innerHTML = '';
+      
+      if (catalogoBebidas[seccionVal] && catalogoBebidas[seccionVal][subcategoriaVal]) {
+        Object.keys(catalogoBebidas[seccionVal][subcategoriaVal]).forEach(prod => {
+          productoSelect.innerHTML += `<option value="${prod}">${prod}</option>`;
+        });
+      }
+      
+      if (initProd) productoSelect.value = initProd;
+      updatePresentaciones(productoSelect, initPres);
+    }
+
+    function updatePresentaciones(productoSelect, initPres = '') {
+      const card = productoSelect.closest('.drink-card');
+      const seccionVal = card.querySelector('.seccionSelector').value;
+      const subcategoriaVal = card.querySelector('.subcategoriaSelector').value;
+      const productoVal = productoSelect.value;
+      const presentacionSelect = card.querySelector('.presentacionSelector');
+      
+      presentacionSelect.innerHTML = '';
+      
+      if (catalogoBebidas[seccionVal] && catalogoBebidas[seccionVal][subcategoriaVal] && catalogoBebidas[seccionVal][subcategoriaVal][productoVal]) {
+        catalogoBebidas[seccionVal][subcategoriaVal][productoVal].forEach(pres => {
+          presentacionSelect.innerHTML += `<option value="${pres}">${pres}</option>`;
+        });
+      }
+      
+      if (initPres) presentacionSelect.value = initPres;
+      syncHiddenInputs(presentacionSelect);
+    }
+
+    function syncHiddenInputs(elementInsideCard) {
+      const card = elementInsideCard.closest('.drink-card');
+      card.querySelector('.seccion').value = card.querySelector('.seccionSelector').value;
+      card.querySelector('.subcategoria').value = card.querySelector('.subcategoriaSelector').value;
+      card.querySelector('.nombreProducto').value = card.querySelector('.productoSelector').value;
+      card.querySelector('.presentacion').value = card.querySelector('.presentacionSelector').value;
+    }
+
+    // ==========================================
+    // AGREGAR BEBIDAS (Refactorizado)
+    // ==========================================
+    function addDrinkItem(data = {}) {
+      const container = document.getElementById('itemsContainer');
+      const card = document.createElement('div');
+      card.className = 'drink-card';
+
+      const seccionInicial = escapeHtml(data.seccion || 'Sin alcohol');
+      const subcategoriaInicial = escapeHtml(data.subcategoria || '');
+      const nombreProductoInicial = escapeHtml(data.nombreProducto || '');
+      const presentacionInicial = escapeHtml(data.presentacion || '');
+      
+      const descripcion = escapeHtml(data.descripcion || '');
+      const precio = escapeHtml(data.precio || '');
+      const precioPromo = escapeHtml(data.precioPromo || '');
+      const etiqueta = escapeHtml(data.etiqueta || '');
+      const orden = escapeHtml(data.orden || (document.querySelectorAll('#itemsContainer .drink-card').length + 1));
+
+      card.innerHTML = `
+        <div class="drink-card-header">
+          <div>
+            <div class="drink-card-title">Bebida Dinámica</div>
+            <div class="muted">Seleccioná paso a paso la bebida y su presentación.</div>
+          </div>
+          <button type="button" class="btn-light" onclick="this.closest('.drink-card').remove(); renderPreview();">Eliminar</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label>1. Sección</label>
+            <select class="seccionSelector" onchange="updateSubcategorias(this); renderPreview()">
+              <option value="Sin alcohol" ${seccionInicial === 'Sin alcohol' ? 'selected' : ''}>Sin alcohol</option>
+              <option value="Con alcohol" ${seccionInicial === 'Con alcohol' ? 'selected' : ''}>Con alcohol</option>
+            </select>
+            <input type="hidden" class="seccion" value="">
+          </div>
+
+          <div class="field">
+            <label>2. Subcategoría</label>
+            <select class="subcategoriaSelector" onchange="updateProductos(this); renderPreview()"></select>
+            <input type="hidden" class="subcategoria" value="">
+          </div>
+
+          <div class="field">
+            <label>3. Bebida</label>
+            <select class="productoSelector" onchange="updatePresentaciones(this); renderPreview()"></select>
+            <input type="hidden" class="nombreProducto" value="">
+          </div>
+
+          <div class="field">
+            <label>4. Presentación</label>
+            <select class="presentacionSelector" onchange="syncHiddenInputs(this); renderPreview()"></select>
+            <input type="hidden" class="presentacion" value="">
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Descripción / Notas</label>
+            <textarea class="descripcion" placeholder="Opcional. Ej: Servido con hielo y limón" oninput="renderPreview()">${descripcion}</textarea>
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label>Precio</label>
+              <input class="precio" type="number" step="0.01" value="${precio}" placeholder="0" oninput="renderPreview()" />
+            </div>
+            <div class="field">
+              <label>Precio promo</label>
+              <input class="precioPromo" type="number" step="0.01" value="${precioPromo}" placeholder="Opcional" oninput="renderPreview()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label>Etiqueta</label>
+            <input class="etiqueta" value="${etiqueta}" placeholder="Ej: PROMO, TOP" oninput="renderPreview()" />
+          </div>
+          <div class="field">
+            <label>Destacado</label>
+            <select class="destacado" onchange="renderPreview()">
+              <option value="NO" ${(data.destacado ? 'NO' : 'selected')}>No</option>
+              <option value="SI" ${(data.destacado ? 'selected' : '')}>Sí</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Orden</label>
+            <input class="orden" type="number" value="${orden}" oninput="renderPreview()" />
+          </div>
+          <div class="field">
+            <label>Activo</label>
+            <select class="activo" onchange="renderPreview()">
+              <option value="SI" ${(data.activo === false ? '' : 'selected')}>Sí</option>
+              <option value="NO" ${(data.activo === false ? 'selected' : '')}>No</option>
+            </select>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(card);
+      
+      // Inicializar cascada
+      const seccionSelect = card.querySelector('.seccionSelector');
+      updateSubcategorias(seccionSelect, subcategoriaInicial, nombreProductoInicial, presentacionInicial);
+      
+      renderPreview();
+    }
+
+    // ==========================================
+    // AGREGAR COMBOS
+    // ==========================================
+    function addComboItem() {
+      const container = document.getElementById('combosContainer');
+      const card = document.createElement('div');
+      card.className = 'drink-card';
+
+      card.innerHTML = `
+        <div class="drink-card-header">
+          <div class="drink-card-title">Armar Combo</div>
+          <button type="button" class="btn-light" onclick="this.closest('.drink-card').remove();">Eliminar</button>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Nombre del Combo</label>
+            <input class="comboNombre" placeholder="Ej: Combo Amigos (Pizza + Cerveza)" />
+          </div>
+          <div class="field">
+            <label>Precio del Combo</label>
+            <input class="comboPrecio" type="number" step="0.01" placeholder="Ej: 8500" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Detalle (Qué incluye)</label>
+            <textarea class="comboDetalle" placeholder="Ej: 1 Muzzarella grande + 2 Litros de Cerveza Quilmes Clásica"></textarea>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    }
+
+    // Recolectores de datos
+    function collectItems() {
+      const cards = document.querySelectorAll('#itemsContainer .drink-card');
+      return Array.from(cards).map(card => ({
+        seccion: card.querySelector('.seccion').value.trim(),
+        subcategoria: card.querySelector('.subcategoria').value.trim(),
+        nombreProducto: card.querySelector('.nombreProducto').value.trim(),
+        descripcion: card.querySelector('.descripcion').value.trim(),
+        presentacion: card.querySelector('.presentacion').value.trim(),
+        precio: card.querySelector('.precio').value,
+        precioPromo: card.querySelector('.precioPromo').value,
+        destacado: card.querySelector('.destacado').value === 'SI',
+        etiqueta: card.querySelector('.etiqueta').value.trim(),
+        orden: card.querySelector('.orden').value,
+        activo: card.querySelector('.activo').value === 'SI'
+      })).filter(item => item.nombreProducto);
+    }
+
+    function collectCombos() {
+      const cards = document.querySelectorAll('#combosContainer .drink-card');
+      return Array.from(cards).map(card => ({
+        nombre: card.querySelector('.comboNombre').value.trim(),
+        precio: card.querySelector('.comboPrecio').value,
+        detalle: card.querySelector('.comboDetalle').value.trim()
+      })).filter(combo => combo.nombre);
+    }
+
+    function getPayload() {
+      return {
+        action: 'saveDrinksMenu',
+        token: TOKEN,
+        restaurante: {
+          nombreRestaurante: document.getElementById('nombreRestaurante').value.trim(),
+          subtitulo: document.getElementById('subtitulo').value.trim(),
+          telefono: document.getElementById('telefono').value.trim(),
+          instagram: document.getElementById('instagram').value.trim(),
+          direccion: document.getElementById('direccion').value.trim(),
+          horario: document.getElementById('horario').value.trim(),
+          logoData: logoDataBase64,
+          colorPrincipal: document.getElementById('colorPrincipal').value.trim(),
+          colorSecundario: document.getElementById('colorSecundario').value.trim()
+        },
+        menu: {
+          nombreMenu: document.getElementById('nombreMenu').value.trim(),
+          tipoPlantilla: document.getElementById('tipoPlantilla').value,
+          mostrarPrecios: document.getElementById('mostrarPrecios').value === 'SI',
+          observaciones: document.getElementById('observaciones').value.trim(),
+          tipoMenu: document.getElementById('tipoMenu').value.trim()
+        },
+        items: collectItems(),
+        combos: collectCombos() // Nuevo envío al backend
+      };
+    }
+
+    function validateFront(payload) {
+      if (!payload.restaurante.nombreRestaurante) throw new Error('Completá el nombre del restaurante.');
+      if (!payload.menu.nombreMenu) throw new Error('Completá el nombre de la carta.');
+      if (!payload.items.length && !payload.combos.length) throw new Error('Agregá al menos una bebida o combo.');
+    }
+
+    function showResult(html) {
+      const result = document.getElementById('resultBox');
+      const error = document.getElementById('errorBox');
+      error.style.display = 'none';
+      result.innerHTML = html;
+      result.style.display = 'block';
+    }
+
+    function showError(message) {
+      const result = document.getElementById('resultBox');
+      const error = document.getElementById('errorBox');
+      result.style.display = 'none';
+      error.textContent = message;
+      error.style.display = 'block';
+    }
+
+    function setLoading(isLoading) {
+      document.body.classList.toggle('loading', isLoading);
+      document.getElementById('submitBtn').textContent = isLoading ? 'Generando...' : 'Generar carta';
+    }
+
+    function formatPrice(value) {
+      if (value === '' || value === null || value === undefined) return '$';
+      const n = Number(value);
+      if (Number.isNaN(n)) return '$';
+      return '$' + n.toLocaleString('es-AR');
+    }
+
+    function renderPreviewGroup(items, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      const activeItems = items
+        .filter(i => i.activo)
+        .sort((a, b) => Number(a.orden || 0) - Number(b.orden || 0));
+
+      if (!activeItems.length) {
+        container.innerHTML = '<div class="muted">Sin bebidas cargadas.</div>';
+        return;
+      }
+
+      const grouped = {};
+      activeItems.forEach(item => {
+        const sub = item.subcategoria || 'Otras';
+        if (!grouped[sub]) grouped[sub] = [];
+        grouped[sub].push(item);
+      });
+
+      Object.keys(grouped).sort().forEach(sub => {
+        const title = document.createElement('div');
+        title.style.fontWeight = '700';
+        title.style.margin = '10px 0 8px';
+        title.textContent = sub;
+        container.appendChild(title);
+
+        grouped[sub].forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'preview-item';
+
+          const hasPromo = Number(item.precioPromo || 0) > 0;
+          const priceValue = hasPromo ? item.precioPromo : item.precio;
+
+          div.innerHTML = `
+            <strong>${escapeHtml(item.nombreProducto || '')}</strong>
+            ${item.presentacion ? ' · ' + escapeHtml(item.presentacion) : ''}
+            ${document.getElementById('mostrarPrecios').value === 'SI' ? ' — ' + escapeHtml(formatPrice(priceValue)) : ''}
+            ${item.etiqueta ? ' <span class="muted">(' + escapeHtml(item.etiqueta) + ')</span>' : ''}
+            ${item.descripcion ? '<div class="muted">' + escapeHtml(item.descripcion) + '</div>' : ''}
+          `;
+          container.appendChild(div);
+        });
+      });
+    }
+
+    function applyPreviewTemplateStyle() {
+      const tipo = document.getElementById('tipoPlantilla').value;
+      const card = document.getElementById('previewCard');
+      const chip = document.getElementById('templateChip');
+      const logo = document.getElementById('previewLogoCard');
+      const section1 = document.getElementById('previewSection1Title');
+      const section2 = document.getElementById('previewSection2Title');
+
+      card.classList.remove('preview-bebidas', 'preview-premium', 'preview-clasico');
+
+      if (tipo === 'Bebidas Premium') {
+        card.classList.add('preview-premium');
+        chip.textContent = 'Plantilla: Bebidas Premium';
+        logo.style.maxWidth = '160px';
+        section1.textContent = 'SELECCIÓN SIN ALCOHOL';
+        section2.textContent = 'SELECCIÓN CON ALCOHOL';
+      } else if (tipo === 'Bar Clásico') {
+        card.classList.add('preview-clasico');
+        chip.textContent = 'Plantilla: Bar Clásico';
+        logo.style.maxWidth = '95px';
+        section1.textContent = 'BEBIDAS SIN ALCOHOL';
+        section2.textContent = 'BEBIDAS CON ALCOHOL';
+      } else {
+        card.classList.add('preview-bebidas');
+        chip.textContent = 'Plantilla: Bebidas';
+        logo.style.maxWidth = '120px';
+        section1.textContent = 'BEBIDAS SIN ALCOHOL';
+        section2.textContent = 'BEBIDAS CON ALCOHOL';
+      }
+    }
+
+    function renderPreview() {
+      applyPreviewTemplateStyle();
+
+      document.getElementById('previewTitle').textContent =
+        document.getElementById('nombreRestaurante').value.trim() || 'Nombre del restaurante';
+
+      document.getElementById('previewSubtitle').textContent =
+        document.getElementById('subtitulo').value.trim() || 'Subtítulo';
+
+      const metaParts = [
+        document.getElementById('direccion').value.trim(),
+        document.getElementById('telefono').value.trim(),
+        document.getElementById('instagram').value.trim(),
+        document.getElementById('horario').value.trim()
+      ].filter(Boolean);
+
+      document.getElementById('previewMeta').textContent = metaParts.join(' · ');
+
+      const items = collectItems();
+      renderPreviewGroup(items.filter(i => i.seccion === 'Sin alcohol'), 'previewSinAlcohol');
+      renderPreviewGroup(items.filter(i => i.seccion === 'Con alcohol'), 'previewConAlcohol');
+    }
+
+    async function submitDrinksMenu() {
+      try {
+        const payload = getPayload();
+        validateFront(payload);
+        setLoading(true);
+
+        const resp = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+
+        const text = await resp.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          throw new Error('La respuesta del servidor no es JSON válido: ' + text);
+        }
+
+        if (!data.ok) throw new Error(data.error || 'No se pudo generar la carta');
+
+        showResult(`
+          <strong>Carta generada correctamente.</strong><br>
+          ID Restaurante: ${escapeHtml(data.restaurantId)}<br>
+          ID Menú: ${escapeHtml(data.menuId)}<br><br>
+          <a href="${data.docUrl}" target="_blank" rel="noopener noreferrer">Abrir Google Doc</a><br>
+          <a href="${data.pdfUrl}" target="_blank" rel="noopener noreferrer">Abrir PDF</a>
+        `);
+      } catch (err) {
+        showError(err.message || 'Ocurrió un error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function resetForm() {
+      document.querySelectorAll('input, textarea').forEach(el => {
+        if (el.id === 'tipoMenu') el.value = 'BEBIDAS';
+        else if (el.type === 'file') el.value = '';
+        else el.value = '';
+      });
+
+      logoDataBase64 = '';
+      document.getElementById('logoPreview').style.display = 'none';
+      document.getElementById('logoPreview').removeAttribute('src');
+      document.getElementById('previewLogoCard').style.display = 'none';
+      document.getElementById('previewLogoCard').removeAttribute('src');
+
+      document.getElementById('tipoPlantilla').value = 'Bebidas';
+      document.getElementById('mostrarPrecios').value = 'SI';
+      document.getElementById('itemsContainer').innerHTML = '';
+      document.getElementById('combosContainer').innerHTML = ''; // Limpiar combos
+      document.getElementById('resultBox').style.display = 'none';
+      document.getElementById('errorBox').style.display = 'none';
+
+      addDrinkItem();
+      renderPreview();
+    }
+
+    function loadDemoData() {
+      document.getElementById('nombreRestaurante').value = 'Bar Atlántico';
+      document.getElementById('subtitulo').value = 'Bar - Restaurant';
+      document.getElementById('telefono').value = '+54 223 444 7788';
+      document.getElementById('instagram').value = '@baratlantico';
+      document.getElementById('direccion').value = 'Güemes 2450, Mar del Plata';
+      document.getElementById('horario').value = 'Todos los días de 18:00 a 03:00';
+      document.getElementById('colorPrincipal').value = '#1F2937';
+      document.getElementById('colorSecundario').value = '#6B7280';
+      document.getElementById('nombreMenu').value = 'Carta de Bebidas';
+      document.getElementById('tipoPlantilla').value = 'Bebidas';
+      document.getElementById('mostrarPrecios').value = 'SI';
+      document.getElementById('observaciones').value = 'Precios a definir. Carta demo con variables desplegables.';
+
+      document.getElementById('itemsContainer').innerHTML = '';
+
+      // Cargando demo data aprovechando la inicialización del catálogo
+      addDrinkItem({ seccion: 'Sin alcohol', subcategoria: 'Gaseosas', nombreProducto: 'Pepsi Regular', presentacion: 'Lata 354 ml', orden: 1, activo: true });
+      addDrinkItem({ seccion: 'Sin alcohol', subcategoria: 'Gaseosas', nombreProducto: 'Pepsi Black', presentacion: 'Lata 354 ml', orden: 2, activo: true });
+      addDrinkItem({ seccion: 'Sin alcohol', subcategoria: 'Cervezas Sin Alcohol', nombreProducto: 'Stella Artois 0.0%', presentacion: 'Porrón', descripcion: 'Cerveza rubia sin alcohol.', etiqueta: 'SIN ALCOHOL', orden: 3, activo: true });
+      addDrinkItem({ seccion: 'Con alcohol', subcategoria: 'Cervezas', nombreProducto: 'Quilmes Clásica', presentacion: 'Botella 1 L', descripcion: 'Cerveza Rubia clasica.', orden: 4, activo: true });
+      addDrinkItem({ seccion: 'Con alcohol', subcategoria: 'Cervezas', nombreProducto: 'Stella Artois', presentacion: 'Botella 1 L', descripcion: 'Cerveza rubia.', orden: 5, activo: true });
+      addDrinkItem({ seccion: 'Con alcohol', subcategoria: 'Cervezas', nombreProducto: 'Patagonia', presentacion: 'Lata 473 ml', descripcion: 'Amber Lager, 24.7.', destacado: true, etiqueta: 'Variedades', orden: 6, activo: true });
+      addDrinkItem({ seccion: 'Con alcohol', subcategoria: 'Cervezas', nombreProducto: 'Michelob Ultra', presentacion: 'Botella 710 ml', descripcion: 'Cerveza Rubia ultra liviana superior.', orden: 7, activo: true });
+
+      renderPreview();
+    }
+
+    document.getElementById('logoFile').addEventListener('change', (e) => {
+      handleLogoChange(e).catch(err => showError(err.message));
+    });
+
+    addDrinkItem();
+    renderPreview();
+  </script>
+</body>
+</html>
